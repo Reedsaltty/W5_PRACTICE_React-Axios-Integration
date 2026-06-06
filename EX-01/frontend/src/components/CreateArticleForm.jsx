@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios'
 export default function ArticleForm() {
   const [form, setForm] = useState({
@@ -8,7 +8,7 @@ export default function ArticleForm() {
     journalistId: '',
     categoryId: '',
   });
-
+const Navigate = useNavigate()
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -22,8 +22,11 @@ export default function ArticleForm() {
       journalistId: form.journalistId,
       categoryId: form.categoryId,
     };
-    axios.post('', data)
-    .then(() => console.log(data))
+   await axios.post('http://localhost:3000/article', data)
+    .then(() => {
+      setForm({title: '', content: '',journalistId: '', categoryId: '' })
+      Navigate('/', {replace : true})
+      console.log(data)})
     .catch(err => console.log(err))
   };
 

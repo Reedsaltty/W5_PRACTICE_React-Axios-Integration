@@ -10,13 +10,14 @@ export default function ArticlePage() {
 
   useEffect(() => {
     // Function to fetch article by ID
+    setLoading(false);
+    setError('');
     axios.get(`http://localhost:3000/article/${id}`)
     .then(res => {
-      setLoading(true)     
       setArticle(res.data)
     })
-    .catch(err => setError(err))
-  }, []);
+    .catch(err => setError(err?.message || 'Failed to load article'))
+  }, [id]);
 
   if (loading) return <div>Loading article...</div>;
   if (error) return <div>Error: {error}</div>;

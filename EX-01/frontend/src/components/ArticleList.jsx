@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, Link, useNavigate,  } from 'react-router-dom';
 
 export default function ArticleList() {
   const [articles, setArticles] = useState([]);
+  const Navigate = useNavigate()
   // Fetch all articles when component mounts
   useEffect(() => {
     fetchArticles();
@@ -11,17 +12,20 @@ export default function ArticleList() {
 
   const fetchArticles = async () => {
     // Fetch articles from the API
-    useEffect(() => {
       axios.get('http://localhost:3000/article')
-      .then(response => setArticles(response.data) )
+      .then(res => setArticles(res.data) )
       .catch(err => console.log(err))
-    }, [])
   };
 
   const deleteArticle = async (id) => {
     // Delete an article by ID
-    axios.delete('http://localhost:3000/article/${id}')
-    .then(res => console.log(`article with ${id} has been delete from the data`))
+
+    axios.delete(`http://localhost:3000/article/${id}`)
+    .then(() => {
+      setArticles(articles.filter(article => article.id !== id ))
+      console.log(`article with ${id} has been delete from the data`)})
+    .catch(err => console.log(err))
+    
   };
 
   return (
@@ -41,9 +45,11 @@ export default function ArticleList() {
             <button onClick={() => deleteArticle(article.id)}>Delete</button>
             <button onClick={() => {
               // Navigate to update article form with article ID /articles/update/${article.id}
+             Navigate(`/update/${article.id}`,{replace : true})
             }}>Update</button>
             <button onClick={() => {
               // Navigate to view article details with article ID /articles/${article.id}
+              Navigate(`/article/${article.id}`, {replace : true})
             }}>View</button>
           </li>
         ))}
